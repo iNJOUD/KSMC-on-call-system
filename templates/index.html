@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Doctor Scheduler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            body { direction: ltr; }
+            font-family: Arial;
+            margin: 20px;
+            background: #f4f6f8;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            width: 90%;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #333;
+            color: white;
+        }
+
+        .er {
+            background: #ffdddd;
+        }
+
+        .ward {
+            background: #ddffdd;
+        }
+
+        .sup {
+            background: #dde5ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Doctor Scheduling System</h2>
+
+<!-- ADD DOCTOR -->
+<div class="box">
+    <h3>Add Doctor</h3>
+    <form action="/add_doctor" method="post">
+        <input name="name" placeholder="Doctor Name" required>
+
+        <select name="role">
+            <option value="junior">Junior</option>
+            <option value="senior">Senior</option>
+        </select>
+
+        <button type="submit">Add</button>
+    </form>
+</div>
+
+<!-- VACATION -->
+<div class="box">
+    <h3>Add Vacation</h3>
+
+    <form action="/add_vacation" method="post">
+
+        <select name="doctor_id">
+            {% for d in data.doctors %}
+                <option value="{{ d.id }}">{{ d.name }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="date" name="start" required>
+        <input type="date" name="end" required>
+
+        <button type="submit">Add Vacation</button>
+
+    </form>
+</div>
+
+<!-- GENERATE -->
+<div class="box">
+    <h3>Generate Schedule</h3>
+
+    <form action="/generate" method="post">
+        <input type="date" name="start" required>
+        <input type="number" name="days" required>
+
+        <button type="submit">Generate</button>
+
+        <!-- 👇 زر Clear جنب Generate -->
+        <a href="/clear">
+            <button type="button" style="background:red; color:white;">
+                Clear
+            </button>
+        </a>
+
+    </form>
+</div>
+<!-- DOCTORS -->
+<div class="box">
+    <h3>Doctors</h3>
+
+    {% for d in data.doctors %}
+
+        <div style="padding:10px; border-bottom:1px solid #ddd;">
+
+            <b>{{ d.name }}</b> ({{ d.role }})
+
+            <br>
+
+            <small>
+                ID: {{ d.id }} |
+                Shifts: {{ d.assigned }}
+            </small>
+
+            <br><br>
+
+            <!-- Details -->
+            <b>Details:</b>
+            <div style="font-size:13px; color:#555;">
+
+                Vacations:
+                {% if d.vacations %}
+                    {% for v in d.vacations %}
+                        {{ v.start }} → {{ v.end }}<br>
+                    {% endfor %}
+                {% else %}
+                    No vacations
+                {% endif %}
+
+            </div>
+
+            <br>
+
+            <!-- Delete -->
+            <a href="/delete/{{ d.id }}">
+                ❌ Delete
+            </a>
+
+        </div>
+
+    {% endfor %}
+</div>
+<!-- SCHEDULE -->
+<div class="box">
+    <h3>Schedule</h3>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>ER 1</th>
+            <th>ER 2</th>
+            <th>Ward</th>
+            <th>Supervisor</th>
+        </tr>
+
+        {% for day in data.schedule %}
+        <tr>
+            <td>{{ day.date }}</td>
+
+            <td class="er">{{ day.ER[0].name if day.ER|length > 0 else '' }}</td>
+            <td class="er">{{ day.ER[1].name if day.ER|length > 1 else '' }}</td>
+
+            <td class="ward">
+                {% if day.Ward|length > 0 %}
+                    {{ day.Ward[0].name }}
+                {% endif %}
+            </td>
+
+            <td class="sup">
+                {% if day.Supervisor|length > 0 %}
+                    {{ day.Supervisor[0].name }}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>
